@@ -1,0 +1,36 @@
+services:
+  flask-app:
+    build: .
+    ports:
+     - "5000:5000"
+    restart: always
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+     - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+     - "9090:9090"
+    restart: always
+
+  grafana:
+    image: grafana/grafana
+    ports:
+     - "3000:3000"
+    restart: always
+    environment:
+      - GF_DATAPROXY_PROXY_URL=socks5://host.docker.internal:9150
+    
+  promtail:
+    image: grafana/promtail:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # доступ к контейнерам
+      - ./promtail-config.yaml:/etc/promtail/config.yaml
+    command: -config.file=/etc/promtail/config.yaml
+    restart: always
+
+  loki:
+    image: grafana/loki:latest
+    ports:
+     - "3100:3100"
+    restart: always
